@@ -37,11 +37,12 @@ abstract class User {
     /**
      * Authenticate user login
      */
-    public static function authenticate($username, $password) {
+    public static function authenticate($usernameOrEmail, $password) {
         $db = DatabaseConfig::getInstance()->getConnection();
         
-        $stmt = $db->prepare("SELECT * FROM users WHERE username = ?");
-        $stmt->execute([$username]);
+        // Allow login via username OR email (case-insensitive on email)
+        $stmt = $db->prepare("SELECT * FROM users WHERE username = ? OR LOWER(email) = LOWER(?) LIMIT 1");
+        $stmt->execute([$usernameOrEmail, $usernameOrEmail]);
         $user = $stmt->fetch();
         
         if ($user && password_verify($password, $user['password'])) {

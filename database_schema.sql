@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
     record_id INT PRIMARY KEY AUTO_INCREMENT,
     student_id INT NOT NULL,
     course_id INT NOT NULL,
-    attendance_date DATE NOT NULL,
+    attendance_date DATE NOT NULL,  
     time_in TIME,
     time_out TIME,
     status ENUM('present', 'absent', 'late') NOT NULL,
@@ -116,9 +116,42 @@ VALUES
 (3, 3, '2024-01-17', '14:10:00', '15:55:00', 'late', 1);
 
 
-CREATE INDEX idx_students_course ON students(course_id);
-CREATE INDEX idx_students_year ON students(year_level);
-CREATE INDEX idx_attendance_date ON attendance_records(attendance_date);
-CREATE INDEX idx_attendance_student ON attendance_records(student_id);
-CREATE INDEX idx_attendance_course ON attendance_records(course_id);
-CREATE INDEX idx_courses_year ON courses(year_level);
+-- Create indexes if not already present (explain kay sir ano to)
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'students' AND INDEX_NAME = 'idx_students_course');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_students_course ON students(course_id);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'students' AND INDEX_NAME = 'idx_students_year');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_students_year ON students(year_level);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attendance_records' AND INDEX_NAME = 'idx_attendance_date');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_attendance_date ON attendance_records(attendance_date);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attendance_records' AND INDEX_NAME = 'idx_attendance_student');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_attendance_student ON attendance_records(student_id);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'attendance_records' AND INDEX_NAME = 'idx_attendance_course');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_attendance_course ON attendance_records(course_id);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @exists := (SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'courses' AND INDEX_NAME = 'idx_courses_year');
+SET @sql := IF(@exists = 0, 'CREATE INDEX idx_courses_year ON courses(year_level);', 'SELECT 1'); PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- Excuse Letters Module
+CREATE TABLE IF NOT EXISTS excuse_letters (
+    excuse_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    course_id INT NULL,
+    absence_date DATE NOT NULL,
+    reason TEXT NOT NULL,
+    attachment_path VARCHAR(255),
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    admin_reviewed_by INT NULL,
+    admin_remarks TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES courses(course_id) ON DELETE SET NULL,
+    FOREIGN KEY (admin_reviewed_by) REFERENCES users(user_id) ON DELETE SET NULL,
+    INDEX idx_excuse_student (student_id),
+    INDEX idx_excuse_status (status),
+    INDEX idx_excuse_absence_date (absence_date)
+);

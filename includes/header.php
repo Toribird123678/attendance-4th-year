@@ -8,6 +8,13 @@ $session->requireLogin();
 // Get current user
 $current_user = User::getById($session->getCurrentUserId());
 $current_role = $session->getCurrentUserRole();
+
+// Safety: if user record not found (e.g., deleted), force logout
+if (!$current_user) {
+    $session->logout();
+    header('Location: login.php');
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -116,6 +123,9 @@ $current_role = $session->getCurrentUserRole();
                                 <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'mark_attendance.php' ? 'active' : ''; ?>" href="mark_attendance.php">
                                     <i class="fas fa-check-circle me-2"></i>Mark Attendance
                                 </a>
+                                <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'manage_excuse_letters.php' ? 'active' : ''; ?>" href="manage_excuse_letters.php">
+                                    <i class="fas fa-folder-open me-2"></i>Excuse Letters
+                                </a>
                                 <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'view_attendance.php' ? 'active' : ''; ?>" href="view_attendance.php">
                                     <i class="fas fa-eye me-2"></i>View Attendance
                                 </a>
@@ -128,6 +138,9 @@ $current_role = $session->getCurrentUserRole();
                                 </a>
                                 <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'student_checkin.php' ? 'active' : ''; ?>" href="student_checkin.php">
                                     <i class="fas fa-sign-in-alt me-2"></i>Check In
+                                </a>
+                                <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'submit_excuse_letter.php' ? 'active' : ''; ?>" href="submit_excuse_letter.php">
+                                    <i class="fas fa-envelope-open-text me-2"></i>Excuse Letters
                                 </a>
                                 <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) === 'my_attendance.php' ? 'active' : ''; ?>" href="my_attendance.php">
                                     <i class="fas fa-calendar-check me-2"></i>My Attendance
